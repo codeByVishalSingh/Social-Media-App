@@ -1,25 +1,12 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import Post from "./Post";
 import {PostList as PostListData } from "../Store/Post-list-store";
 import WelcomeMessage from "./WelcomeMessage";
 import LoadingSpinner from "./LoadingSpiner";
 
 const PostList = () => {
-  const { postList, addInitailPosts } = useContext(PostListData);
-  const [fetching ,setFetching] = useState(false)
-
-  useEffect(()=>{
-    setFetching(true)
-      fetch("https://dummyjson.com/posts")
-         .then((res)=> res.json())
-         .then(data =>{
-          addInitailPosts(data.posts);
-          setFetching(false)
-         });
-  },[])
-
+  const { postList, fetching } = useContext(PostListData);
  
-
   return (
     <>
     {fetching && <LoadingSpinner/>}

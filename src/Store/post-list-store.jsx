@@ -1,9 +1,9 @@
-import {  createContext, useReducer } from "react";
+import {  createContext, useReducer,useState ,useEffect} from "react";
 
 export const PostList = createContext({
     postList: [],
     addPost: ()=>{},
-    addInitailPosts: ()=>{},
+    fetching: false,
     deletePost: ()=>{},
 });
 
@@ -28,19 +28,14 @@ const PostListReducer = (currPostList,action) =>{
 const PostListProvider = ({children})=>{
 
     const [postList, dipatchPostList] = useReducer(PostListReducer,[]);
-    const addPost =(userId,postTitle,postBody,reactions,tags) =>{
+     const [fetching ,setFetching] = useState(false)
+
+
+    const addPost =(post) =>{
         dipatchPostList({
             type:"ADD_POST",
-            payload: {
-                       
-        id: Date.now(),
-        title: postTitle,
-        body:postBody,
-        reactions:reactions,
-        userId: userId,
-        tags:tags,
-    },
-            
+            payload: 
+                post,            
         })
 
     }
@@ -64,12 +59,23 @@ const PostListProvider = ({children})=>{
                 postId,
             },
         });
-
     };
+
+
+     useEffect(()=>{
+    setFetching(true)
+      fetch("https://dummyjson.com/posts")
+         .then((res)=> res.json())
+         .then(data =>{
+          addInitailPosts(data.posts);
+          setFetching(false)
+         });
+  },[])
+
     return(
         <PostList.Provider value={
             {
-            postList,addPost,addInitailPosts, deletePost
+            postList,addPost, fetching, deletePost
         }
 
         } >{children}</PostList.Provider>
